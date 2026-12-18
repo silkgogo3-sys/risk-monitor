@@ -1,0 +1,70 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>日本株 下落リスクモニター</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#17233b"><link rel="apple-touch-icon" href="icon-192.png"><style>
+:root{font-family:system-ui,-apple-system,sans-serif;color-scheme:dark;background:#0c1220;color:#edf2ff}*{box-sizing:border-box}body{margin:0}header{padding:20px 16px;background:#17233b;position:sticky;top:0;z-index:2}h1{font-size:21px;margin:0 0 6px}.sub,.muted{color:#a8b6d0;font-size:12px}main{max-width:850px;margin:auto;padding:15px}.notice{background:#302918;border:1px solid #8c6d25;border-radius:12px;padding:12px;margin-bottom:14px;font-size:13px}.notice.ok{background:#16301f;border-color:#2f7a4a}.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.panel{background:#17233b;border-radius:15px;padding:15px;margin-bottom:13px}h2{font-size:16px;margin:0 0 12px}button,input,select{font:inherit;border-radius:9px;padding:10px;border:1px solid #53627b;background:#0c172a;color:white}button{cursor:pointer;background:#29456f}button.active{background:#426da8}input{width:100%}.stat{flex:1;min-width:110px;background:#23314b;padding:13px;border-radius:11px}.stat b{display:block;font-size:23px;margin-top:5px}.item{border-top:1px solid #34425c;padding:14px 0}.item:first-of-type{border-top:0}.top{display:flex;justify-content:space-between;gap:10px}.score{font-weight:700;font-size:18px;white-space:nowrap}.high{color:#ff8e8e}.mid{color:#ffd48b}.low{color:#92e0bb}.tag{font-size:12px;background:#2a3a56;border-radius:6px;padding:3px 7px;display:inline-block;margin:5px 4px 0 0}.tag.sq{background:#3d3220}.sqrow{margin-top:8px;font-size:13px}details{margin-top:8px;color:#c9d6eb;font-size:13px}summary{cursor:pointer}.small{font-size:12px;color:#a8b6d0}label{font-size:13px}footer{padding:16px;text-align:center;color:#9caac2;font-size:12px}.bar{display:flex;align-items:center;gap:8px;margin:4px 0}.bar i{display:block;height:6px;background:#5b8fd6;border-radius:3px}.bar span{min-width:84px}pre{background:#0c172a;padding:10px;border-radius:9px;overflow-x:auto;font-size:11px;color:#c9d6eb}
+</style></head><body>
+<header><h1>日本株 下落リスクモニター</h1><div class="sub">東証プライム｜引け後の空売り候補｜スマホ向け v0.2</div></header><main>
+<div class="notice" id="mode">⚠ 現在はデモデータです。risk.json の取得に成功すると、実データに切り替わります。</div>
+<section class="panel"><h2>市場全体の評価</h2><div class="row"><div class="stat">市場リスク<b id="marketRisk">中</b></div><div class="stat">候補数<b id="count">0</b></div><div class="stat">警戒度 高<b id="highCount">0</b></div><div class="stat">踏み上げ 高<b id="sqCount">0</b></div></div><p class="small" id="asof"></p><div id="marketReasons" class="small"></div></section>
+<section class="panel"><h2>空売り候補ランキング</h2><div class="row"><button class="active" id="sortRisk">警戒度順</button><button id="sortSq">踏み上げ低い順</button><button id="sortName">コード順</button><select id="level" aria-label="警戒度の絞り込み"><option value="all">全警戒度</option><option value="高">高のみ</option><option value="中">中のみ</option><option value="低">低のみ</option></select></div><p class="small">警戒度＝下落の形の強さ。踏み上げリスクは別に評価し、警戒度から減点しています。</p><div id="stocks"></div></section>
+<section class="panel"><h2>除外銘柄</h2><p class="small">空売りの前提条件を満たさないため、ランキングから外した銘柄です。</p><div id="excluded"></div></section>
+<section class="panel"><h2>データ更新</h2><div class="row"><button id="refresh">今すぐ更新</button></div><p class="small" id="status">未取得</p><p class="small">平日の引け後(17時ごろ)に自動で更新されます。画面表示中は15分ごとに再取得します。休場日は前回のデータのままです。</p></section>
+<section class="panel"><h2>判定の考え方</h2><p class="small">警戒度(0〜100)＝トレンド(40)＋出来高・需給(25)＋材料(20)＋市場環境(15)－踏み上げ減点(最大30)。減点は踏み上げリスクの30％を既定とし、JSONのpenaltyで上書きできます。貸借銘柄でない、流動性不足、逆日歩が重い、価格規制中などの銘柄は除外します。警戒度は予測確率ではなく、売買推奨でもありません。現在の版は価格・出来高のみで計算し、信用残・貸株残・逆日歩・決算日・貸借区分は未反映です。</p>
+<details><summary>JSONの形式</summary><pre>{"tradingDate":"2026-12-18","asOf":"2026-12-18 16:30",
+"market":{"risk":"中","reasons":["…"]},
+"stocks":[{"code":"1001","name":"…","market":"Prime","close":1000,
+ "breakdown":{"trend":0-40,"flow":0-25,"event":0-20,"env":0-15},
+ "squeeze":0-100,"sqReasons":["…"],"penalty":任意,
+ "reasons":["…"],"counter":["…"],"watch":"…",
+ "stop":{"price":1060,"basis":"直近戻り高値の上"},"dataAsOf":"…"},
+ {"code":"1004","name":"…","market":"Prime","excluded":true,
+ "excludeReasons":["貸借銘柄ではない"]}]}</pre></details></section></main><footer>試作版 v0.3｜売買推奨ではありません</footer>
+<script>
+const demo={tradingDate:"",asOf:"デモ（架空データ）",market:{risk:"中",reasons:["先物・為替・米国市場は未接続","実市場の判定ではありません"]},stocks:[
+{code:"1001",name:"架空A社",market:"Prime",close:1000,breakdown:{trend:38,flow:22,event:15,env:10},squeeze:10,sqReasons:["貸株残は安定"],reasons:["高値切り下げ","20日線割れ","下落日の出来高増"],counter:["20日線回復","直近戻り高値突破"],watch:"前日安値割れ",stop:{price:1060,basis:"直近戻り高値の上"},dataAsOf:"架空"},
+{code:"1002",name:"架空B社",market:"Prime",close:2400,breakdown:{trend:30,flow:20,event:8,env:8},squeeze:65,sqReasons:["貸株残が急増","決算が3営業日後"],reasons:["TOPIX比で弱い","信用買い残増加"],counter:["相対的強さの改善"],watch:"直近支持線割れ",stop:{price:2520,basis:"20日線の上"},dataAsOf:"架空"},
+{code:"1003",name:"架空C社",market:"Prime",close:560,breakdown:{trend:26,flow:10,event:0,env:7},squeeze:15,sqReasons:[],reasons:["戻り高値切り下げ"],counter:["出来高を伴う高値更新"],watch:"20日線割れ",dataAsOf:"架空"},
+{code:"1004",name:"架空D社",market:"Prime",excluded:true,excludeReasons:["貸借銘柄ではない(信用売り不可)"]},
+{code:"1005",name:"架空E社",market:"Prime",excluded:true,excludeReasons:["20日平均売買代金が基準未満","逆日歩が重い"]}]};
+let data=demo,sort="risk";const $=x=>document.getElementById(x);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const grade=s=>s>=75?"高":s>=45?"中":"低";const sqGrade=s=>s>=60?"高":s>=30?"中":"低";
+const cls=g=>g==="高"?"high":g==="中"?"mid":"low";
+const calc=x=>{const b=x.breakdown,base=b.trend+b.flow+b.event+b.env,pen=Number.isFinite(x.penalty)?x.penalty:Math.round(x.squeeze*0.3);return{base,pen,score:Math.max(0,Math.min(100,base-pen))}};
+const tags=(a,c="")=>(a||[]).map(r=>`<span class="tag ${c}">${esc(r)}</span>`).join("");
+const yen=n=>Number(n).toLocaleString("ja-JP");
+function bar(l,v,m){return`<div class="bar"><span>${l} ${v}/${m}</span><i style="width:${Math.round(v/m*100)}px"></i></div>`}
+function render(){
+const all=data.stocks.filter(x=>x.market==="Prime");
+const ok=all.filter(x=>!x.excluded).map(x=>({...x,...calc(x)}));
+const ex=all.filter(x=>x.excluded);
+$("marketRisk").textContent=data.market.risk;$("count").textContent=ok.length;
+$("highCount").textContent=ok.filter(x=>grade(x.score)==="高").length;
+$("sqCount").textContent=ok.filter(x=>sqGrade(x.squeeze)==="高").length;
+$("asof").textContent="データ基準日時："+data.asOf;
+$("marketReasons").textContent=(data.market.reasons||[]).join(" ／ ");
+const lv=$("level").value;
+const arr=ok.filter(x=>lv==="all"||grade(x.score)===lv).sort((a,b)=>sort==="risk"?b.score-a.score:sort==="sq"?a.squeeze-b.squeeze||b.score-a.score:a.code.localeCompare(b.code));
+$("stocks").innerHTML=arr.map(x=>{const g=grade(x.score),sg=sqGrade(x.squeeze),b=x.breakdown;
+let stop="未設定";if(x.stop){stop=yen(x.stop.price)+"円";if(Number.isFinite(x.close)&&x.close>0)stop+="（終値比 "+((x.stop.price-x.close)/x.close*100).toFixed(1)+"%）";stop+="｜"+esc(x.stop.basis)}
+return`<article class="item"><div class="top"><div><strong>${esc(x.name)}</strong> <span class="small">${esc(x.code)}</span></div><span class="score ${cls(g)}">${g} ${x.score}/100</span></div>
+<div>${tags(x.reasons)}</div>
+<div class="sqrow">踏み上げリスク：<b class="${cls(sg)}">${sg} ${x.squeeze}</b>（減点 -${x.pen}）${tags(x.sqReasons,"sq")}</div>
+<details><summary>内訳・損切り目安・反証・基準日時</summary>${bar("トレンド",b.trend,40)}${bar("出来高・需給",b.flow,25)}${bar("材料",b.event,20)}${bar("市場環境",b.env,15)}
+<p>小計 ${x.base} － 減点 ${x.pen} ＝ ${x.score}</p><p>警戒：${esc(x.watch)}</p><p>損切り目安（空売りの場合）：${stop}</p><p>反証：${esc((x.counter||[]).join("、"))}</p><p>基準日時：${esc(x.dataAsOf)}</p></details></article>`}).join("")||"<p class='small'>該当なし</p>";
+$("excluded").innerHTML=ex.map(x=>`<p class="small"><strong>${esc(x.name)}</strong> ${esc(x.code)}：${esc((x.excludeReasons||[]).join("、"))}</p>`).join("")||"<p class='small'>該当なし</p>";}
+const isNum=(v,m)=>Number.isFinite(v)&&v>=0&&v<=m;
+function validStock(x){if(!x||typeof x.code!=="string"||typeof x.name!=="string"||typeof x.market!=="string")return false;
+if(x.excluded===true)return Array.isArray(x.excludeReasons);
+const b=x.breakdown;return !!b&&isNum(b.trend,40)&&isNum(b.flow,25)&&isNum(b.event,20)&&isNum(b.env,15)&&isNum(x.squeeze,100)&&(x.penalty===undefined||isNum(x.penalty,30))&&Array.isArray(x.reasons)&&Array.isArray(x.counter)&&typeof x.watch==="string"&&typeof x.dataAsOf==="string"&&(x.sqReasons===undefined||Array.isArray(x.sqReasons))&&(x.stop===undefined||(Number.isFinite(x.stop.price)&&typeof x.stop.basis==="string"))&&(x.close===undefined||Number.isFinite(x.close))}
+function valid(d){return d&&typeof d.asOf==="string"&&d.market&&["高","中","低"].includes(d.market.risk)&&Array.isArray(d.market.reasons)&&Array.isArray(d.stocks)&&d.stocks.every(validStock)}
+function setMode(d){const m=$("mode");let t="接続データ表示中。各指標の基準日時を確認してください。",ok=true;
+if(d.tradingDate){const age=(Date.now()-Date.parse(d.tradingDate))/864e5;if(Number.isFinite(age)&&age>5){t="⚠ データが古い可能性があります（基準営業日："+d.tradingDate+"）。サーバー側の更新を確認してください。";ok=false}}
+m.textContent=t;m.className="notice"+(ok?" ok":"")}
+async function refresh(){$("status").textContent="取得中…";
+try{const r=await fetch("risk.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);const d=await r.json();if(!valid(d))throw Error("データ形式が不正です");data=d;render();setMode(d);$("status").textContent="取得成功："+new Date().toLocaleString("ja-JP")}
+catch(e){$("status").textContent="取得失敗："+e.message+(data===demo?"（デモ表示中）":"（前回表示を維持）")}}
+function setSort(s,id){sort=s;["sortRisk","sortSq","sortName"].forEach(i=>$(i).className=i===id?"active":"");render()}
+$("refresh").onclick=refresh;
+$("sortRisk").onclick=()=>setSort("risk","sortRisk");$("sortSq").onclick=()=>setSort("sq","sortSq");$("sortName").onclick=()=>setSort("name","sortName");
+$("level").onchange=render;render();refresh();setInterval(refresh,900000);
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script></body></html>
